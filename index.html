@@ -2812,7 +2812,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
 
 <div class="modal-bg" id="modalParametres">
   <div class="modal">
-    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v49</b></span></h3>
+    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v51</b></span></h3>
 
     <input id="pmRecherche" type="search" placeholder="🔎 Rechercher un réglage…" oninput="pmRechercher(this.value)" style="width:100%;margin:8px 0 10px;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:1rem;">
 <div id="pmAccueil" class="pm-grid"><button type="button" class="pm-tuile" onclick="pmOuvrir('apparence')"><span class="pm-ico">🎨</span><b>Apparence</b><small id="pmStApparence"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('impression')"><span class="pm-ico">🖨️</span><b>Impression</b><small id="pmStImpression"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('libelles')"><span class="pm-ico">🏷️</span><b>Libellés</b><small id="pmStLibelles"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('ref')"><span class="pm-ico">🐟</span><b>Référentiels</b><small id="pmStRef"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('donnees')"><span class="pm-ico">💾</span><b>Données</b><small id="pmStDonnees"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('securite')"><span class="pm-ico">🔐</span><b>Sécurité</b><small id="pmStSecurite"></small></button></div>
@@ -2937,7 +2937,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
 <div class="pm-sec" data-tuile="securite" id="pmBlocComptes"><h4 style="margin:18px 0 6px;color:var(--bleu);">👥 Comptes et rôles</h4>
 <div id="rmSrvComptesAdmin"></div>
 <details class="rm-cpt-local"><summary>Accès de cet appareil (code d'entrée)</summary><div id="pmListeComptes" style="font-size:.88rem;"></div></details></div>
-<div class="pm-sec" data-tuile="securite"><h4 style="margin:18px 0 6px;color:var(--bleu);">🔑 Compte</h4>
+<div class="pm-sec rm-cache" data-tuile="securite"><h4 style="margin:18px 0 6px;color:var(--bleu);">🔑 Compte</h4>
     <p style="color:var(--gris);font-size:.8rem;margin:0 0 8px;">Identifiant actuel : <b id="pmIdentifiantActuel">-</b></p>
     <div class="field"><label>Mot de passe actuel</label><input type="password" id="pmPassActuel" autocomplete="current-password"></div>
     <div class="field"><label>Nouveau mot de passe</label><input type="password" id="pmPassNouveau" autocomplete="new-password"></div>
@@ -2946,7 +2946,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
     <button class="btn btn-green" style="margin-top:4px;width:100%;" onclick="changerMotDePasse()">Changer le mot de passe</button>
 
     </div>
-<div class="pm-sec" data-tuile="securite"><h4 style="margin:18px 0 6px;color:var(--bleu);">➕ Ajouter un identifiant</h4>
+<div class="pm-sec rm-cache" data-tuile="securite"><h4 style="margin:18px 0 6px;color:var(--bleu);">➕ Ajouter un identifiant</h4>
     <p style="color:var(--gris);font-size:.8rem;margin:0 0 8px;">Seul un utilisateur connecté peut créer un nouvel accès. Les données restent communes.</p>
     <div class="field"><label>Nouvel identifiant</label><input type="text" id="pmNouvUser" autocomplete="off"></div>
     <div class="field"><label>Mot de passe</label><input type="password" id="pmNouvPass" autocomplete="new-password"></div>
@@ -16133,7 +16133,8 @@ body.rm-d-paie-modifier button[onclick*="rhAjouterConge("],
 body.rm-d-paie-modifier button[onclick*="validerSoldeToutCompte("],
 body.rm-d-paie-modifier button[onclick*="archiverEtatEspeces("],
 body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display:none!important}
-.rm-cpt-col{flex-direction:column;align-items:stretch;gap:4px}.rm-cpt-col input,.rm-cpt-col select{padding:8px;border-radius:8px;border:1px solid var(--border);font-size:1rem;width:100%;box-sizing:border-box}.rm-cpt-nouveau>summary{cursor:pointer}</style>
+.rm-cpt-col{flex-direction:column;align-items:stretch;gap:4px}.rm-cpt-col input,.rm-cpt-col select{padding:8px;border-radius:8px;border:1px solid var(--border);font-size:1rem;width:100%;box-sizing:border-box}.rm-cpt-nouveau>summary{cursor:pointer}.rm-cache{display:none!important}
+</style>
 <script id="v34-js">
 (function(){
   /* ===== Connexion au serveur du pilote (v34) + synchronisation en direct de la Réception (v35) ===== */
@@ -16574,6 +16575,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       + '<div id="rmSrvConnecte" style="display:none;">'
       +   '<div class="rm-srv-carte" id="rmSrvIdent"></div>'
       +   '<div class="rm-srv-carte" id="rmSrvComptes"></div>'
+      +   '<div class="rm-srv-carte" id="rmSrvSauvegarde" style="display:none"></div>'
       +   '<div class="rm-srv-carte" id="rmSrvDroits"></div>'
       +   '<div class="rm-srv-carte" id="rmSrvMarees"></div>'
       +   '<div class="rm-srv-carte" id="rmSrvImport"><h5>Importer mes marées vers le serveur</h5>'
@@ -17442,7 +17444,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
        et coche les tâches d'UN identifiant : un rôle personnel est alors créé automatiquement pour lui. */
   var COLS_DROITS = [['lire', 'L', 'Lire'], ['creer', 'C', 'Créer'], ['modifier', 'M', 'Modifier'], ['supprimer', 'S', 'Supprimer'], ['valider', 'V', 'Valider'], ['exporter', 'E', 'Exporter'], ['imprimer', 'I', 'Imprimer']];
   var cpt = { form: { nom: '', email: '', mdp: '', role: '' }, presence: [], presenceOk: null, profils: [], roles: [], mods: [], perms: [], admin: false, t: 0, occupe: false, ouvert: {}, msg: '', typeMsg: '', sig: {} };
-  var VERSION_APP = 'v49';
+  var VERSION_APP = 'v51';
   function nomAppareil(){ try{ return (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Téléphone' : 'Ordinateur') + ' · ' + VERSION_APP; }catch(e){ return ''; } }
   async function battement(sortie){
     var s = lireSession(); if(!s) return;
@@ -17504,6 +17506,70 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
   function signature(){ return JSON.stringify([cpt.presence, cpt.profils, cpt.roles, cpt.perms, cpt.admin, cpt.presenceOk, cpt.msg, cpt.typeMsg, cpt.ouvert]); }
 
   /* ----- Carte « Serveur (pilote) » : comptes connectés ----- */
+  /* ---------- Sauvegarde du serveur (téléchargement d'un fichier) ---------- */
+  var CLE_SAUV = 'rm_sauv_srv_v1';
+  var TABLES_SAUV = [['marees', 'id'], ['lignes_reception', 'id'], ['lignes_frais', 'id'], ['lignes_faussepeche', 'id'], ['lignes_guano', 'id'], ['lignes_echantillon', 'id'], ['donnees_modules', 'id'], ['referentiel', 'id'], ['profils', 'id'], ['roles', 'code'], ['permissions', ''], ['journal_audit', 'id']];
+  function derniereSauv(){ try{ return JSON.parse(localStorage.getItem(CLE_SAUV) || 'null'); }catch(e){ return null; } }
+  function dateFr(t){ try{ return new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }catch(e){ return ''; } }
+  async function lireToutTable(nom, ordre){
+    async function boucle(avecOrdre){
+      var out = [], pas = 1000, dec = 0;
+      for(;;){
+        var page = (await rest('GET', nom + '?select=*&limit=' + pas + '&offset=' + dec + (avecOrdre && ordre ? '&order=' + ordre : ''))) || [];
+        out = out.concat(page);
+        if(page.length < pas) break;
+        dec += pas; if(dec > 300000) break;
+      }
+      return out;
+    }
+    try{ return await boucle(true); }
+    catch(e){ if(!ordre) throw e; return await boucle(false); }
+  }
+  function rendreSauvegarde(){
+    var z = el('rmSrvSauvegarde'); if(!z) return;
+    vider(z);
+    if(!lireSession() || !cpt.admin){ z.style.display = 'none'; return; }
+    z.style.display = '';
+    z.appendChild(noeud('h5', 'Sauvegarde du serveur'));
+    var d = derniereSauv();
+    z.appendChild(noeud('div', d ? 'Dernière sauvegarde : ' + dateFr(d.t) + (d.n ? ' (' + d.n + ' lignes)' : '') : 'Aucune sauvegarde faite sur cet appareil.', 'rm-srv-legende'));
+    var b = noeud('button', cpt.sauvOcc ? 'Sauvegarde en cours…' : '⬇️ Télécharger la sauvegarde du serveur', 'btn btn-green'); b.type = 'button'; b.setAttribute('data-sauv-go', '1'); if(cpt.sauvOcc) b.disabled = true;
+    z.appendChild(b);
+    if(cpt.sauvMsg) z.appendChild(noeud('div', cpt.sauvMsg, 'rm-srv-legende'));
+    z.appendChild(noeud('div', 'Le fichier contient toutes les marées, lignes, modules, comptes, rôles et droits (y compris les éléments supprimés). Conservez-le hors du téléphone (ordinateur, e-mail, cloud). Une sauvegarde par semaine est conseillée.', 'rm-srv-legende'));
+    if(!z.getAttribute('data-ok')){ z.setAttribute('data-ok', '1'); z.addEventListener('click', function(ev){ var t = ev.target; if(t && t.hasAttribute && t.hasAttribute('data-sauv-go')) sauvegarderServeur(); }); }
+  }
+  async function sauvegarderServeur(){
+    if(cpt.sauvOcc || !lireSession()) return;
+    cpt.sauvOcc = true; cpt.sauvMsg = ''; rendreSauvegarde();
+    try{
+      var s = lireSession();
+      var data = { application: 'Registre de Marée', version: VERSION_APP, date: new Date().toISOString(), par: (s && s.email) || '', tables: {}, nombre: {}, erreurs: {} }, total = 0;
+      for(var i = 0; i < TABLES_SAUV.length; i++){
+        var nom = TABLES_SAUV[i][0];
+        try{ var rows = await lireToutTable(nom, TABLES_SAUV[i][1]); data.tables[nom] = rows; data.nombre[nom] = rows.length; total += rows.length; }
+        catch(e){ data.erreurs[nom] = String(e && e.message || e).slice(0, 160); }
+      }
+      var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+      var n = new Date(), p2 = function(x){ return (x < 10 ? '0' : '') + x; };
+      var nomFic = 'sauvegarde-serveur-' + n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()) + '-' + p2(n.getHours()) + 'h' + p2(n.getMinutes()) + '.json';
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomFic; document.body.appendChild(a); a.click();
+      setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.remove(); }catch(e){} }, 4000);
+      var nbErr = Object.keys(data.erreurs).length;
+      try{ localStorage.setItem(CLE_SAUV, JSON.stringify({ t: Date.now(), n: total })); }catch(e){}
+      cpt.sauvMsg = '✓ Sauvegarde téléchargée (' + total + ' lignes) : ' + nomFic + (nbErr ? ' — non lues : ' + Object.keys(data.erreurs).join(', ') + '.' : '');
+    }catch(e){ cpt.sauvMsg = 'Sauvegarde impossible : ' + messageReseau(e); }
+    cpt.sauvOcc = false; rendreSauvegarde();
+  }
+  function rappelSauvegarde(){
+    try{
+      if(S.rappelSauv || !cpt.admin) return;
+      S.rappelSauv = true;
+      var d = derniereSauv();
+      if((!d || Date.now() - d.t > 7 * 86400000) && window.afficherToast) afficherToast('⚠️ Sauvegarde du serveur conseillée : Paramètres › Serveur (pilote).');
+    }catch(e){}
+  }
+  window.__rmSauvegarde = { lancer: sauvegarderServeur };
   function rendreComptesServeur(){
     var z = el('rmSrvComptes'); if(!z) return;
     vider(z);
@@ -17659,7 +17725,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
     if(!force && sg === cpt.sig.v) return;
     try{ var ac = document.activeElement; if(!force && ac && ac.hasAttribute && ac.hasAttribute('data-nc')) return; }catch(e){}
     cpt.sig.v = sg;
-    sur(rendreComptesServeur); sur(rendreComptesAdmin);
+    sur(rendreComptesServeur); sur(rendreSauvegarde); sur(rendreComptesAdmin);
   }
   async function chargerComptes(){
     if(cpt.occupe || !lireSession()) return;
@@ -17676,6 +17742,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
           cpt.mods = (await rest('GET', 'modules?select=code,libelle,ordre&order=ordre')) || [];
           cpt.perms = (await rest('GET', 'permissions?select=role,module,lire,creer,modifier,supprimer,valider,exporter,imprimer')) || [];
           cpt.admin = cpt.profils.length > 1 || !!droitsPour('utilisateurs').modifier;
+    rappelSauvegarde();
         }catch(e){ cpt.admin = false; }
       } else {
         try{ cpt.roles = (await rest('GET', 'roles?select=code,libelle')) || []; }catch(e){}
