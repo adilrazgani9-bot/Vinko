@@ -654,11 +654,11 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
     <!-- Formulaire de connexion (compte déjà créé) -->
     <div id="formConnexion">
       <h2>Registre de Marée</h2>
-      <p class="sub">Connectez-vous pour accéder à vos données.</p>
-      <div class="field"><label>Identifiant</label><input id="loginUser" autocomplete="username"></div>
+      <p class="sub">Connectez-vous avec votre compte serveur (e-mail) ou votre identifiant.</p>
+      <div class="field"><label>E-mail ou identifiant</label><input id="loginUser" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
       <div class="field"><label>Mot de passe</label><input type="password" id="loginPass" autocomplete="current-password"></div>
       <button class="btn btn-green" onclick="connexion()">Se connecter</button>
-      <div class="login-switch" id="lienCreationCompte">Première utilisation ? <a onclick="afficherCreationCompte()">Créer un identifiant</a></div>
+      <div class="login-switch" id="lienCreationCompte">Pas de compte serveur ? <a onclick="afficherCreationCompte()">Créer un identifiant local</a></div>
     </div>
 
     <!-- Formulaire de création de compte (première ouverture) -->
@@ -2812,7 +2812,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
 
 <div class="modal-bg" id="modalParametres">
   <div class="modal">
-    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104</span></h3>
+    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v49</b></span></h3>
 
     <input id="pmRecherche" type="search" placeholder="🔎 Rechercher un réglage…" oninput="pmRechercher(this.value)" style="width:100%;margin:8px 0 10px;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:1rem;">
 <div id="pmAccueil" class="pm-grid"><button type="button" class="pm-tuile" onclick="pmOuvrir('apparence')"><span class="pm-ico">🎨</span><b>Apparence</b><small id="pmStApparence"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('impression')"><span class="pm-ico">🖨️</span><b>Impression</b><small id="pmStImpression"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('libelles')"><span class="pm-ico">🏷️</span><b>Libellés</b><small id="pmStLibelles"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('ref')"><span class="pm-ico">🐟</span><b>Référentiels</b><small id="pmStRef"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('donnees')"><span class="pm-ico">💾</span><b>Données</b><small id="pmStDonnees"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('securite')"><span class="pm-ico">🔐</span><b>Sécurité</b><small id="pmStSecurite"></small></button></div>
@@ -12639,6 +12639,39 @@ function creerCompte(){
   entrerApplication();
 }
 
+let _connexionServeurEnCours = false;
+async function connexionServeur(email, pass){
+  if(_connexionServeurEnCours) return;
+  email = String(email || '').trim().toLowerCase();
+  if(!pass){ afficherErreurLogin('Saisissez le mot de passe du compte serveur.'); return; }
+  if(!window.__rmConnexionServeur){ afficherErreurLogin('La connexion au serveur n’est pas disponible.'); return; }
+  _connexionServeurEnCours = true; masquerErreurLogin();
+  const btn = document.querySelector('#formConnexion button.btn-green'); const libelle = btn ? btn.textContent : '';
+  if(btn){ btn.disabled = true; btn.textContent = 'Connexion au serveur…'; }
+  try{
+    const r = await window.__rmConnexionServeur(email, pass);
+    const nom = String(r.nom || '').trim();
+    const comptes = obtenirComptes();
+    let c = comptes.find(x => x.email && x.email === email);
+    if(!c){
+      const libre = nom && !comptes.some(x => x.user.toLowerCase() === nom.toLowerCase());
+      c = { user: libre ? nom : email, pass: '', email: email, role: r.admin ? 'admin' : 'standard' };
+      comptes.push(c);
+    }
+    c.pass = hacherMotDePasse(pass); c.email = email;
+    if(r.admin) c.role = 'admin'; else if(c.role === 'admin') c.role = 'standard';
+    sauvegarderComptes(comptes);
+    try{ localStorage.setItem('rm_verrou', JSON.stringify({n:0,until:0})); }catch(e){ journalErreur(e); }
+    sessionStorage.setItem('rm_session', '1');
+    sessionStorage.setItem('rm_session_user', c.user);
+    entrerApplication();
+  }catch(e){
+    afficherErreurLogin(String(e && e.message || 'Connexion au serveur impossible.'));
+  }finally{
+    _connexionServeurEnCours = false;
+    if(btn){ btn.disabled = false; btn.textContent = libelle; }
+  }
+}
 function _verrou(){ try{ return JSON.parse(localStorage.getItem('rm_verrou')) || {n:0,until:0}; }catch(e){ return {n:0,until:0}; } }
 function connexion(){
   const vq = _verrou();
@@ -12646,14 +12679,16 @@ function connexion(){
   const comptes = obtenirComptes();
   const user = document.getElementById('loginUser').value.trim();
   const pass = document.getElementById('loginPass').value;
-  if(!comptes.length){ afficherCreationCompte(); return; }
-  const compte = comptes.find(c => c.user === user && motDePasseCorrect(c, pass));
+  if(user.indexOf('@') > 0){ connexionServeur(user, pass); return; }
+  if(!comptes.length){ afficherErreurLogin('Saisissez l’e-mail de votre compte serveur, ou créez un identifiant local.'); return; }
+  const compte = comptes.find(c => c.user.toLowerCase() === user.toLowerCase() && motDePasseCorrect(c, pass));
   if(compte){
     try{ localStorage.setItem('rm_verrou', JSON.stringify({n:0,until:0})); }catch(e){ journalErreur(e); }
     if(!compte.pass.startsWith('h1$')){ compte.pass = hacherMotDePasse(pass); sauvegarderComptes(comptes); } // migration automatique
     sessionStorage.setItem('rm_session', '1');
-    sessionStorage.setItem('rm_session_user', user);
+    sessionStorage.setItem('rm_session_user', compte.user);
     entrerApplication();
+    try{ if(compte.email && window.__rmConnexionServeur && window.__rmSessionServeur && !window.__rmSessionServeur(compte.email)) window.__rmConnexionServeur(compte.email, pass).catch(function(){}); }catch(e){}
   } else {
     const v = _verrou(); v.n++;
     if(v.n >= 5) v.until = Date.now() + Math.min(900, 30 * Math.pow(2, v.n-5)) * 1000;
@@ -12688,8 +12723,7 @@ function demarrerApplication(){
   }
   document.getElementById('vueLogin').style.display = 'flex';
   document.getElementById('appRoot').style.display = 'none';
-  if(obtenirComptes().length > 0) afficherConnexion();
-  else afficherCreationCompte();
+  afficherConnexion();
 }
 
 /* ==================================================================
@@ -17408,7 +17442,8 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
        et coche les tâches d'UN identifiant : un rôle personnel est alors créé automatiquement pour lui. */
   var COLS_DROITS = [['lire', 'L', 'Lire'], ['creer', 'C', 'Créer'], ['modifier', 'M', 'Modifier'], ['supprimer', 'S', 'Supprimer'], ['valider', 'V', 'Valider'], ['exporter', 'E', 'Exporter'], ['imprimer', 'I', 'Imprimer']];
   var cpt = { form: { nom: '', email: '', mdp: '', role: '' }, presence: [], presenceOk: null, profils: [], roles: [], mods: [], perms: [], admin: false, t: 0, occupe: false, ouvert: {}, msg: '', typeMsg: '', sig: {} };
-  function nomAppareil(){ try{ return /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Téléphone' : 'Ordinateur'; }catch(e){ return ''; } }
+  var VERSION_APP = 'v49';
+  function nomAppareil(){ try{ return (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Téléphone' : 'Ordinateur') + ' · ' + VERSION_APP; }catch(e){ return ''; } }
   async function battement(sortie){
     var s = lireSession(); if(!s) return;
     if(!etat.profil){ try{ await chargerTout(); }catch(e){ return; } }
@@ -17457,7 +17492,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
     return n;
   }
   function detailPresence(c){
-    var t = c.enLigne ? (c.appareil || '') : (c.actif ? depuis(c.sec) : 'compte désactivé');
+    var t = c.enLigne ? (c.appareil || '') : ((c.actif ? depuis(c.sec) : 'compte désactivé') + (c.appareil ? ' · ' + c.appareil : ''));
     return t;
   }
   function messageCompte(e){
@@ -17739,6 +17774,16 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       else if(t.hasAttribute('data-actif-u')) changerActif(t.getAttribute('data-actif-u'), !!t.checked);
     });
   }
+  window.__rmVersion = VERSION_APP;
+  /* ---------- Connexion directe par compte serveur (écran d'entrée) ---------- */
+  window.__rmSessionServeur = function(email){ var s = lireSession(); return !!s && (!email || String(s.email || '').toLowerCase() === String(email).toLowerCase()); };
+  window.__rmConnexionServeur = async function(email, mdp){
+    await connecter(String(email || '').trim(), mdp);
+    try{ await chargerTout(); }
+    catch(e){ try{ ecrireSession(null); }catch(x){} etat.profil = null; throw e; }
+    if(!etat.profil){ try{ ecrireSession(null); }catch(x){} throw new Error('Ce compte n’a pas de profil : contactez l’administrateur.'); }
+    return { nom: etat.profil.nom || '', role: etat.profil.role || '', admin: !!(droitsPour('utilisateurs') || {}).modifier };
+  };
   window.__rmComptes = { charger: function(){ sur(brancherComptes); sur(chargerComptes); }, rendre: rendreComptes, sortie: presenceSortie, etat: cpt };
 
   /* ---------- Temps réel (WebSocket du serveur). Il ne fait que PRÉVENIR : les données passent toujours par la lecture normale. ---------- */
