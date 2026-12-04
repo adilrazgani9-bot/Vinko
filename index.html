@@ -635,7 +635,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
 .mf-seg button{flex:1;min-height:42px;border:1px solid var(--border);border-radius:8px;background:#eef2f6;color:#1e293b;font-weight:700;font-size:1rem;cursor:pointer;}
 .mf-seg button.on{background:var(--bleu);color:#fff;border-color:var(--bleu);}
 </style>
-</head>
+<style>#rmSrvBtnActu,#rmSrvBtnTest,#rmSrvBtnNettoyer,#rmSrvBtnSortir{display:none!important}#rmVoile{position:fixed;inset:0;z-index:400;background:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#1d4e7a;font-weight:600}#rmVoile .rv-sp{width:38px;height:38px;border:4px solid #cfdbe8;border-top-color:#2e8b57;border-radius:50%;animation:rvt 0.9s linear infinite}@keyframes rvt{to{transform:rotate(360deg)}}</style></head>
 <body>
 
 <!-- ============ ÉCRAN DE CHARGEMENT (le temps d'ouvrir le stockage) ============ -->
@@ -2812,7 +2812,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
 
 <div class="modal-bg" id="modalParametres">
   <div class="modal">
-    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v51</b></span></h3>
+    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v52</b></span></h3>
 
     <input id="pmRecherche" type="search" placeholder="🔎 Rechercher un réglage…" oninput="pmRechercher(this.value)" style="width:100%;margin:8px 0 10px;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:1rem;">
 <div id="pmAccueil" class="pm-grid"><button type="button" class="pm-tuile" onclick="pmOuvrir('apparence')"><span class="pm-ico">🎨</span><b>Apparence</b><small id="pmStApparence"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('impression')"><span class="pm-ico">🖨️</span><b>Impression</b><small id="pmStImpression"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('libelles')"><span class="pm-ico">🏷️</span><b>Libellés</b><small id="pmStLibelles"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('ref')"><span class="pm-ico">🐟</span><b>Référentiels</b><small id="pmStRef"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('donnees')"><span class="pm-ico">💾</span><b>Données</b><small id="pmStDonnees"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('securite')"><span class="pm-ico">🔐</span><b>Sécurité</b><small id="pmStSecurite"></small></button></div>
@@ -12699,6 +12699,7 @@ function connexion(){
 
 function deconnexion(){
   if(!confirm('Se déconnecter de l\'application ?')) return;
+  try{ if(window.__rmSortieServeur) window.__rmSortieServeur(); }catch(e){}
   sessionStorage.removeItem('rm_session');
   sessionStorage.removeItem('rm_session_user');
   document.getElementById('appRoot').style.display = 'none';
@@ -12706,7 +12707,19 @@ function deconnexion(){
   afficherConnexion();
 }
 
+function rmVoile(on){
+  try{
+    var v = document.getElementById('rmVoile');
+    if(!on){ if(v) v.remove(); return; }
+    if(v) return;
+    v = document.createElement('div'); v.id = 'rmVoile';
+    v.innerHTML = '<div style="font-size:3rem">🐟</div><div class="rv-sp"></div><div>Ouverture de votre espace…</div>';
+    document.body.appendChild(v);
+    setTimeout(function(){ rmVoile(false); }, 4000);
+  }catch(e){}
+}
 function entrerApplication(){
+  try{ if(window.__rmSessionServeur && window.__rmSessionServeur()) rmVoile(true); }catch(e){}
   document.getElementById('vueLogin').style.display = 'none';
   document.getElementById('appRoot').style.display = 'block';
   appliquerFondModule('maree');
@@ -12714,6 +12727,7 @@ function entrerApplication(){
   rappelSauvegarde();
   setTimeout(() => sauvegardeAutoLocale(true), 4000);
   alertesRHAuDemarrage();
+  try{ if(window.__rmDroitsUI && window.__rmDroitsUI.accueil()) setTimeout(function(){ rmVoile(false); }, 150); }catch(e){}
 }
 
 function demarrerApplication(){
@@ -16567,10 +16581,10 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       '<h4 style="margin:14px 0 6px;color:var(--bleu);">☁️ Serveur du pilote</h4>'
       + '<div style="font-size:.82rem;color:var(--gris);">Connexion à la base partagée. L\'application continue de fonctionner sans réseau.</div>'
       + '<div id="rmSrvMsg" class="rm-srv-msg"></div>'
-      + '<div id="rmSrvLogin">'
+      + '<div id="rmSrvLogin"><div class="rm-srv-legende">La connexion au serveur se fait automatiquement avec votre compte, à l\'entrée de l\'application. Si vous voyez ce message, fermez votre session (Déconnexion) puis reconnectez-vous avec votre e-mail.</div><details class="rm-cpt-local"><summary>Connexion manuelle (dépannage)</summary>'
       +   '<div class="field"><label>Email</label><input id="rmSrvEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></div>'
       +   '<div class="field"><label>Mot de passe</label><input id="rmSrvMdp" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></div>'
-      +   '<button type="button" class="btn btn-green" id="rmSrvBtnLogin">Se connecter</button>'
+      +   '<button type="button" class="btn btn-green" id="rmSrvBtnLogin">Se connecter</button></details>'
       + '</div>'
       + '<div id="rmSrvConnecte" style="display:none;">'
       +   '<div class="rm-srv-carte" id="rmSrvIdent"></div>'
@@ -17444,7 +17458,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
        et coche les tâches d'UN identifiant : un rôle personnel est alors créé automatiquement pour lui. */
   var COLS_DROITS = [['lire', 'L', 'Lire'], ['creer', 'C', 'Créer'], ['modifier', 'M', 'Modifier'], ['supprimer', 'S', 'Supprimer'], ['valider', 'V', 'Valider'], ['exporter', 'E', 'Exporter'], ['imprimer', 'I', 'Imprimer']];
   var cpt = { form: { nom: '', email: '', mdp: '', role: '' }, presence: [], presenceOk: null, profils: [], roles: [], mods: [], perms: [], admin: false, t: 0, occupe: false, ouvert: {}, msg: '', typeMsg: '', sig: {} };
-  var VERSION_APP = 'v51';
+  var VERSION_APP = 'v52';
   function nomAppareil(){ try{ return (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Téléphone' : 'Ordinateur') + ' · ' + VERSION_APP; }catch(e){ return ''; } }
   async function battement(sortie){
     var s = lireSession(); if(!s) return;
@@ -17842,6 +17856,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
     });
   }
   window.__rmVersion = VERSION_APP;
+  window.__rmSortieServeur = function(){ sur(presenceSortie); sur(arreterSync); ecrireSession(null); etat.profil = null; etat.droits = []; etat.marees = []; etat.droitsMod = null; sur(majDroitsUI); sur(rendre); };
   /* ---------- Connexion directe par compte serveur (écran d'entrée) ---------- */
   window.__rmSessionServeur = function(email){ var s = lireSession(); return !!s && (!email || String(s.email || '').toLowerCase() === String(email).toLowerCase()); };
   window.__rmConnexionServeur = async function(email, mdp){
@@ -18087,7 +18102,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
         ACTS_UI.forEach(function(a){ b.classList.toggle('rm-d-' + k + '-' + a, !droitUI(k, a)); });
       });
       if(lireSession() && etat.droitsMod && etat.roleLibelle){
-        if(!S.accueil){ S.accueil = true; allerAccueil(true); } else allerAccueil(false);
+        if(!S.accueil){ S.accueil = true; allerAccueil(true); try{ if(window.rmVoile) setTimeout(function(){ rmVoile(false); }, 120); }catch(x){} } else allerAccueil(false);
       }
     }catch(e){}
   }
@@ -18133,7 +18148,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
   GARDES_MOD.forEach(function(g){
     garde(g[0], function(a0){ return droitUI(g[1], g[2] === 'auto' ? (a0 !== undefined && a0 !== null && a0 !== '' && typeof a0 !== 'object' ? 'modifier' : 'creer') : g[2]); });
   });
-  window.__rmDroitsUI = { maj: majDroitsUI, droit: droitUI, serveur: function(){ return !!(lireSession() && etat.droitsMod); } };
+  window.__rmDroitsUI = { accueil: function(){ try{ if(lireSession() && etat.droitsMod && etat.roleLibelle){ S.accueil = true; allerAccueil(true); return true; } }catch(e){} return false; }, maj: majDroitsUI, droit: droitUI, serveur: function(){ return !!(lireSession() && etat.droitsMod); } };
   window.addEventListener('pagehide', function(){ sur(presenceSortie); });
   window.addEventListener('pageshow', function(){ S.bat = 0; });
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') S.bat = 0; });
