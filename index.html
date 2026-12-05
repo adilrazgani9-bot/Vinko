@@ -2812,7 +2812,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
 
 <div class="modal-bg" id="modalParametres">
   <div class="modal">
-    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v55</b></span></h3>
+    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v57</b></span></h3>
 
     <input id="pmRecherche" type="search" placeholder="🔎 Rechercher un réglage…" oninput="pmRechercher(this.value)" style="width:100%;margin:8px 0 10px;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:1rem;">
 <div id="pmAccueil" class="pm-grid"><button type="button" class="pm-tuile" onclick="pmOuvrir('apparence')"><span class="pm-ico">🎨</span><b>Apparence</b><small id="pmStApparence"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('impression')"><span class="pm-ico">🖨️</span><b>Impression</b><small id="pmStImpression"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('libelles')"><span class="pm-ico">🏷️</span><b>Libellés</b><small id="pmStLibelles"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('ref')"><span class="pm-ico">🐟</span><b>Référentiels</b><small id="pmStRef"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('donnees')"><span class="pm-ico">💾</span><b>Données</b><small id="pmStDonnees"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('securite')"><span class="pm-ico">🔐</span><b>Sécurité</b><small id="pmStSecurite"></small></button></div>
@@ -10442,9 +10442,26 @@ function initSignaturePads(){
       ctx.lineWidth = 2;
       ctx.lineCap = 'round';
       ctx.strokeStyle = '#1a1a1a';
+      redessinerSignature();
+    };
+    /* Redessine la signature enregistrée : un changement de taille de l'écran (barre du navigateur,
+       rotation, onglet affiché après coup) efface le canvas, il faut donc la redessiner. */
+    const redessinerSignature = () => {
+      const mm = trouverMaree(mareeActuelleId);
+      const sg = mm && mm.signatures && mm.signatures[role];
+      if(!sg || !sg.dataUrl) return;
+      const im = new Image();
+      im.onload = () => { const r = window.devicePixelRatio || 1; canvas.getContext('2d').drawImage(im, 0, 0, canvas.width / r, canvas.height / r); };
+      im.src = sg.dataUrl;
     };
     ajusterResolution();
     window.addEventListener('resize', ajusterResolution);
+    try{
+      if(window.ResizeObserver) new ResizeObserver(() => {
+        const rr = canvas.getBoundingClientRect(), r0 = window.devicePixelRatio || 1;
+        if(rr.width && Math.abs(rr.width * r0 - canvas.width) > 2) ajusterResolution();
+      }).observe(canvas);
+    }catch(e){}
 
     let enTrainDeDessiner = false;
     const ctx = canvas.getContext('2d');
@@ -16371,6 +16388,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
   }
   function ligneServeur(type, l, m, i){
     var b = { id: versUuid(l && l.id ? l.id : (txt(m.id) + ':' + type + ':' + i)), maree_id: versUuid(m.id) };
+    if(typeof i === 'number' && i >= 0) b.ordre = i;
     if(type === 'reception') return Object.assign(b, { date_ligne: dateISO(l.date), bl: txt(l.bl), matricule: txt(l.matricule), qte: num(l.qte), total_cs: num(l.totalCS), espece: txt(l.espece), site: txt(l.site) });
     if(type === 'echantillon') return Object.assign(b, { matricule: txt(l.matricule), total_cs: num(l.totalCS), poids_cs_net: num(l.poidsCSNet), glace: num(l.glace), qualite: txt(l.qualite) });
     if(type === 'frais') return Object.assign(b, { unite: txt(l.unite), bl: txt(l.bl), matricule: txt(l.matricule), espece: txt(l.espece), calibre: txt(l.calibre), nbcs: num(l.nbcs), qte: num(l.qte), destination: txt(l.destination) });
@@ -16413,6 +16431,13 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
     var m = /\/(\d+|\*)$/.exec(r.headers.get('content-range') || '');
     return (m && m[1] !== '*') ? parseInt(m[1], 10) : 0;
   }
+  async function postLignes(type, rows, entetes){
+    if(!S.sansOrdre){
+      try{ await rest('POST', TABLES[type], rows, entetes); return; }
+      catch(e){ if(/ordre/i.test(String((e && e.message) || ''))) S.sansOrdre = true; else throw e; }
+    }
+    await rest('POST', TABLES[type], rows.map(function(r){ var c = Object.assign({}, r); delete c.ordre; return c; }), entetes);
+  }
   function par(tab, n){ var o = []; for(var i = 0; i < tab.length; i += n) o.push(tab.slice(i, i + n)); return o; }
   var conflitsEnAttente = [];
   async function envoyerMaree(m){
@@ -16423,7 +16448,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       var type = ORDRE_TYPES[k], src = m[type] || [];
       var rows = src.map(function(l, idx){ return ligneServeur(type, l, m, idx); });
       var lots = par(rows, 80); nb[type] = 0;
-      for(var j = 0; j < lots.length; j++){ await rest('POST', TABLES[type], lots[j], PREF); nb[type] += lots[j].length; }
+      for(var j = 0; j < lots.length; j++){ await postLignes(type, lots[j], PREF); nb[type] += lots[j].length; }
     }
     return nb;
   }
@@ -17099,6 +17124,13 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       if(i >= 0){ local.splice(i, 1); nSupp++; change = true; }
       oubli(versUuid(l.id));
     });
+    var ordSrv = {}, ordConnu = false;
+    srv.forEach(function(s){ if(s.ordre != null){ ordSrv[s.id] = Number(s.ordre); ordConnu = true; } });
+    if(ordConnu){
+      var tmp = local.map(function(l, i){ var u2 = versUuid(l.id); return { l: l, i: i, u: u2, k: ordSrv[u2] != null ? ordSrv[u2] : 1e9 + i }; });
+      tmp.sort(function(a, b){ return (a.k - b.k) || (a.k < 1e9 ? (a.u < b.u ? -1 : a.u > b.u ? 1 : 0) : (a.i - b.i)); });
+      if(tmp.some(function(x, j){ return x.i !== j; })){ local.splice.apply(local, [0, local.length].concat(tmp.map(function(x){ return x.l; }))); change = true; }
+    }
     if(change){ sauvegarderSansSynchro(); rafraichirEcran(m, { recu: nRecu, supp: nSupp, nom: nom }); }
     S.recu += nRecu; S.supp += nSupp; S.conf += nConf;
 
@@ -17108,7 +17140,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       for(var i = 0; i < arr.length; i += 80){
         var lot = arr.slice(i, i + 80), hs = lot.map(function(l){ return hLocal(type, l, m); });
         var rows = lot.map(function(l){ var r = ligneServeur(type, l, m, local.indexOf(l)); if(resurrection) r.deleted_at = null; return r; });
-        await rest('POST', TABLES[type], rows, PREF);
+        await postLignes(type, rows, PREF);
         lot.forEach(function(l, j){ mem(type, versUuid(l.id), hs[j], u); });
         S.env += lot.length;
       }
@@ -17506,7 +17538,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
        et coche les tâches d'UN identifiant : un rôle personnel est alors créé automatiquement pour lui. */
   var COLS_DROITS = [['lire', 'L', 'Lire'], ['creer', 'C', 'Créer'], ['modifier', 'M', 'Modifier'], ['supprimer', 'S', 'Supprimer'], ['valider', 'V', 'Valider'], ['exporter', 'E', 'Exporter'], ['imprimer', 'I', 'Imprimer']];
   var cpt = { form: { nom: '', email: '', mdp: '', role: '' }, presence: [], presenceOk: null, profils: [], roles: [], mods: [], perms: [], admin: false, t: 0, occupe: false, ouvert: {}, msg: '', typeMsg: '', sig: {} };
-  var VERSION_APP = 'v55';
+  var VERSION_APP = 'v57';
   function nomAppareil(){ try{ return (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Téléphone' : 'Ordinateur') + ' · ' + VERSION_APP; }catch(e){ return ''; } }
   async function battement(sortie){
     var s = lireSession(); if(!s) return;
@@ -17599,8 +17631,38 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
     z.appendChild(b);
     if(cpt.sauvMsg) z.appendChild(noeud('div', cpt.sauvMsg, 'rm-srv-legende'));
     z.appendChild(noeud('div', 'Le fichier contient toutes les marées, lignes, modules, comptes, rôles et droits (y compris les éléments supprimés). Conservez-le hors du téléphone (ordinateur, e-mail, cloud). Une sauvegarde par semaine est conseillée.', 'rm-srv-legende'));
+    z.appendChild(noeud('h5', 'Ordre des lignes'));
+    z.appendChild(noeud('div', 'Pour que toutes les annexes s’affichent dans le même ordre sur tous les appareils : sur le téléphone où l’ordre est correct, touchez ce bouton une seule fois.', 'rm-srv-legende'));
+    var bo = noeud('button', cpt.ordreOcc ? 'Envoi en cours…' : '📐 Imposer l’ordre de ce téléphone', 'btn'); bo.type = 'button'; bo.setAttribute('data-ordre-go', '1'); if(cpt.ordreOcc) bo.disabled = true;
+    z.appendChild(bo);
+    if(cpt.ordreMsg) z.appendChild(noeud('div', cpt.ordreMsg, 'rm-srv-legende'));
+    if(!z.getAttribute('data-ok2')){ z.setAttribute('data-ok2', '1'); z.addEventListener('click', function(ev){ var t = ev.target; if(t && t.hasAttribute && t.hasAttribute('data-ordre-go')) envoyerOrdre(); }); }
     if(!z.getAttribute('data-ok')){ z.setAttribute('data-ok', '1'); z.addEventListener('click', function(ev){ var t = ev.target; if(t && t.hasAttribute && t.hasAttribute('data-sauv-go')) sauvegarderServeur(); }); }
   }
+  async function envoyerOrdre(){
+    if(cpt.ordreOcc || !lireSession()) return;
+    if(!window.confirm('Utilisez ce bouton sur le téléphone où l’ordre des lignes est correct.\n\nIl impose l’ordre de CE téléphone à tous les autres appareils.\n\nContinuer ?')) return;
+    cpt.ordreOcc = true; cpt.ordreMsg = ''; rendreSauvegarde();
+    var n = 0, nm = 0;
+    try{
+      var liste = mareesLocales().filter(function(m){ return txt(m.numero).trim(); });
+      for(var a = 0; a < liste.length; a++){
+        for(var k = 0; k < ORDRE_TYPES.length; k++){
+          var ids = (liste[a][ORDRE_TYPES[k]] || []).map(function(l){ return versUuid(l.id); });
+          if(!ids.length) continue;
+          await rest('POST', 'rpc/ordonner_lignes', { p_type: ORDRE_TYPES[k], p_ids: ids });
+          n += ids.length;
+        }
+        nm++;
+      }
+      cpt.ordreMsg = '✔️ Ordre enregistré : ' + n + ' lignes, ' + nm + ' marées. Les autres appareils le recevront à leur prochaine synchronisation.';
+    }catch(e){
+      var msg = String((e && e.message) || e);
+      cpt.ordreMsg = /ordonner_lignes|find the function|schema cache/i.test(msg) ? '⚠️ Le script SQL « ORDRE_LIGNES » n’a pas encore été exécuté sur le serveur.' : '⚠️ ' + messageReseau(e);
+    }
+    cpt.ordreOcc = false; rendreSauvegarde();
+  }
+  window.__rmEnvoyerOrdre = envoyerOrdre;
   async function sauvegarderServeur(){
     if(cpt.sauvOcc || !lireSession()) return;
     cpt.sauvOcc = true; cpt.sauvMsg = ''; rendreSauvegarde();
