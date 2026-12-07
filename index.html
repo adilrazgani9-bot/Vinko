@@ -2812,7 +2812,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
 
 <div class="modal-bg" id="modalParametres">
   <div class="modal">
-    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v57</b></span></h3>
+    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v58</b></span></h3>
 
     <input id="pmRecherche" type="search" placeholder="🔎 Rechercher un réglage…" oninput="pmRechercher(this.value)" style="width:100%;margin:8px 0 10px;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:1rem;">
 <div id="pmAccueil" class="pm-grid"><button type="button" class="pm-tuile" onclick="pmOuvrir('apparence')"><span class="pm-ico">🎨</span><b>Apparence</b><small id="pmStApparence"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('impression')"><span class="pm-ico">🖨️</span><b>Impression</b><small id="pmStImpression"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('libelles')"><span class="pm-ico">🏷️</span><b>Libellés</b><small id="pmStLibelles"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('ref')"><span class="pm-ico">🐟</span><b>Référentiels</b><small id="pmStRef"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('donnees')"><span class="pm-ico">💾</span><b>Données</b><small id="pmStDonnees"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('securite')"><span class="pm-ico">🔐</span><b>Sécurité</b><small id="pmStSecurite"></small></button></div>
@@ -12736,6 +12736,7 @@ async function connexionServeur(email, pass){
     if(btn){ btn.disabled = false; btn.textContent = libelle; }
   }
 }
+window.__rmMajMotDePasseLocal = function(email, pass){ try{ const cs = obtenirComptes(), e = String(email || '').trim().toLowerCase(), c = cs.find(x => x.email && x.email === e); if(c){ c.pass = hacherMotDePasse(pass); sauvegarderComptes(cs); } }catch(x){} };
 function _verrou(){ try{ return JSON.parse(localStorage.getItem('rm_verrou')) || {n:0,until:0}; }catch(e){ return {n:0,until:0}; } }
 function connexion(){
   const vq = _verrou();
@@ -16661,6 +16662,11 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       + '</div>'
       + '<div id="rmSrvConnecte" style="display:none;">'
       +   '<div class="rm-srv-carte" id="rmSrvIdent"></div>'
+      +   '<details class="rm-srv-carte" id="rmSrvMdpCarte"><summary><b>🔑 Changer mon mot de passe</b></summary>'
+      +     '<div class="field"><label>Mot de passe actuel</label><input id="rmMdpActuel" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"></div>'
+      +     '<div class="field"><label>Nouveau mot de passe (8 caractères minimum)</label><input id="rmMdpNouveau" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"></div>'
+      +     '<div class="field"><label>Confirmer le nouveau mot de passe</label><input id="rmMdpConf" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false"></div>'
+      +     '<button type="button" class="btn btn-green" id="rmMdpGo">Changer le mot de passe</button><div id="rmMdpMsg" class="rm-srv-msg"></div></details>'
       +   '<div class="rm-srv-carte" id="rmSrvComptes"></div>'
       +   '<div class="rm-srv-carte" id="rmSrvSauvegarde" style="display:none"></div>'
       +   '<div class="rm-srv-carte" id="rmSrvDroits"></div>'
@@ -16688,6 +16694,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       + '</div>';
     secu.insertAdjacentElement('afterend', sec);
 
+    sec.addEventListener('click', function(ev){ var t = ev.target; if(t && t.id === 'rmMdpGo') changerMonMotDePasse(); });
     el('rmSrvBtnLogin').addEventListener('click', function(){
       var email = (el('rmSrvEmail').value || '').trim(), mdp = el('rmSrvMdp').value || '';
       if(!email || !mdp){ afficherMsg('Saisissez votre email et votre mot de passe.', 'err'); return; }
@@ -17538,7 +17545,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
        et coche les tâches d'UN identifiant : un rôle personnel est alors créé automatiquement pour lui. */
   var COLS_DROITS = [['lire', 'L', 'Lire'], ['creer', 'C', 'Créer'], ['modifier', 'M', 'Modifier'], ['supprimer', 'S', 'Supprimer'], ['valider', 'V', 'Valider'], ['exporter', 'E', 'Exporter'], ['imprimer', 'I', 'Imprimer']];
   var cpt = { form: { nom: '', email: '', mdp: '', role: '' }, presence: [], presenceOk: null, profils: [], roles: [], mods: [], perms: [], admin: false, t: 0, occupe: false, ouvert: {}, msg: '', typeMsg: '', sig: {} };
-  var VERSION_APP = 'v57';
+  var VERSION_APP = 'v58';
   function nomAppareil(){ try{ return (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Téléphone' : 'Ordinateur') + ' · ' + VERSION_APP; }catch(e){ return ''; } }
   async function battement(sortie){
     var s = lireSession(); if(!s) return;
@@ -17638,6 +17645,50 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
     if(cpt.ordreMsg) z.appendChild(noeud('div', cpt.ordreMsg, 'rm-srv-legende'));
     if(!z.getAttribute('data-ok2')){ z.setAttribute('data-ok2', '1'); z.addEventListener('click', function(ev){ var t = ev.target; if(t && t.hasAttribute && t.hasAttribute('data-ordre-go')) envoyerOrdre(); }); }
     if(!z.getAttribute('data-ok')){ z.setAttribute('data-ok', '1'); z.addEventListener('click', function(ev){ var t = ev.target; if(t && t.hasAttribute && t.hasAttribute('data-sauv-go')) sauvegarderServeur(); }); }
+  }
+  var mdpOcc = false;
+  async function changerMonMotDePasse(){
+    var s = lireSession(); if(!s || mdpOcc) return;
+    var msg = el('rmMdpMsg'), bt = el('rmMdpGo');
+    function dire2(t, bon){ msg.textContent = t; msg.className = 'rm-srv-msg ' + (bon ? 'ok' : 'err'); }
+    var a = el('rmMdpActuel').value, n = el('rmMdpNouveau').value, c = el('rmMdpConf').value;
+    if(!a) return dire2('Saisissez votre mot de passe actuel.', false);
+    if(n.length < 8) return dire2('Nouveau mot de passe : 8 caractères minimum.', false);
+    if(n !== c) return dire2('La confirmation ne correspond pas au nouveau mot de passe.', false);
+    if(n === a) return dire2('Le nouveau mot de passe doit être différent de l’actuel.', false);
+    mdpOcc = true; bt.disabled = true; dire2('Vérification…', true);
+    try{
+      try{ await appelAuth('/auth/v1/token?grant_type=password', { email: s.email, password: a }); }
+      catch(e){ throw erreurDirecte(e && e.statut === 429 ? e.message : 'Mot de passe actuel incorrect.'); }
+      var tk = (await jeton()).access_token;
+      var r = await fetch(CFG.url + '/auth/v1/user', { method: 'PUT', headers: { apikey: CFG.cle, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify({ password: n }) });
+      var t = await r.text(), j = {}; try{ j = t ? JSON.parse(t) : {}; }catch(x){}
+      if(!r.ok){
+        var mm = String(j.msg || j.message || j.error_description || '');
+        throw erreurDirecte(/same|different/i.test(mm) ? 'Le nouveau mot de passe doit être différent de l’actuel.' : /password/i.test(mm) ? 'Mot de passe refusé par le serveur : ' + mm : 'Changement refusé par le serveur' + (mm ? ' : ' + mm : '') + '.');
+      }
+      try{ if(window.__rmMajMotDePasseLocal) window.__rmMajMotDePasseLocal(s.email, n); }catch(x){}
+      ['rmMdpActuel', 'rmMdpNouveau', 'rmMdpConf'].forEach(function(id){ el(id).value = ''; });
+      dire2('✓ Mot de passe changé. Utilisez-le à votre prochaine connexion.', true);
+    }catch(e){ dire2(e && e.direct ? e.message : messageReseau(e), false); }
+    mdpOcc = false; bt.disabled = false;
+  }
+  function reinitialiserMdp(id){
+    var p = cpt.profils.filter(function(x){ return x.id === id; })[0]; if(!p) return;
+    var mdp = window.prompt('Mot de passe provisoire pour « ' + p.nom + ' » (8 caractères minimum).\nCommuniquez-le à la personne : elle pourra le changer ensuite dans Paramètres › Serveur.');
+    if(mdp === null) return;
+    mdp = String(mdp);
+    if(mdp.length < 8){ dire('Mot de passe : 8 caractères minimum.', 'err'); return; }
+    actionCompte(async function(){
+      try{ await rest('POST', 'rpc/reinitialiser_mot_de_passe', { p_id: id, p_mdp: mdp }); }
+      catch(e){
+        var m = String((e && e.message) || '');
+        if(/find the function|reinitialiser_mot_de_passe|schema cache/i.test(m)) throw erreurDirecte('Le script SQL « MOT_DE_PASSE » n’a pas encore été exécuté sur le serveur.');
+        if(/Droit insuffisant|administrateur|8 caract/i.test(m)) throw erreurDirecte(m);
+        throw e;
+      }
+      return '✓ Mot de passe de « ' + p.nom + ' » réinitialisé. Communiquez-lui le mot de passe provisoire.';
+    });
   }
   async function envoyerOrdre(){
     if(cpt.ordreOcc || !lireSession()) return;
@@ -17772,6 +17823,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       var la = noeud('label', null, 'rm-cpt-champ'), ca = document.createElement('input');
       ca.type = 'checkbox'; ca.checked = c.actif; ca.disabled = !modifiable; ca.setAttribute('data-actif-u', c.id);
       la.appendChild(ca); la.appendChild(document.createTextNode(' Compte actif')); corps.appendChild(la);
+      if(modifiable){ var br = noeud('button', '🔑 Réinitialiser le mot de passe', 'btn'); br.type = 'button'; br.setAttribute('data-reset-u', c.id); corps.appendChild(br); }
       corps.appendChild(noeud('h6', 'Rôle et tâches' + (roleGere(c.role) ? ' : toutes (administrateur)' : (/^perso_/.test(c.role) ? ' (personnalisées)' : ''))));
       if(!protege && !c.moi && c.profil && !/^perso_/.test(c.role)) corps.appendChild(noeud('div', 'Rôle métier « ' + ((cpt.roles.filter(function(r){ return r.code === c.role; })[0] || {}).libelle || c.role) + ' ». Cocher ou décocher une case crée un rôle « Personnalisé » propre à ce compte (exception au rôle).', 'rm-srv-legende'));
       if(protege && !c.moi) corps.appendChild(noeud('div', 'Les droits d’un administrateur ne se modifient pas ici.', 'rm-srv-legende'));
@@ -17956,7 +18008,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
     var z = el('rmSrvComptesAdmin'); if(!z || z.getAttribute('data-ok')) return;
     z.setAttribute('data-ok', '1');
     z.addEventListener('input', function(ev){ var t = ev.target; if(t && t.getAttribute && t.hasAttribute('data-nc')) cpt.form[t.getAttribute('data-nc')] = t.value; });
-    z.addEventListener('click', function(ev){ var t = ev.target; if(t && t.hasAttribute && t.hasAttribute('data-nc-go')) creerCompteServeur(); });
+    z.addEventListener('click', function(ev){ var t = ev.target; if(t && t.hasAttribute && t.hasAttribute('data-nc-go')) creerCompteServeur(); else if(t && t.hasAttribute && t.hasAttribute('data-reset-u')) reinitialiserMdp(t.getAttribute('data-reset-u')); });
     z.addEventListener('change', function(ev){
       var t = ev.target; if(!t || !t.getAttribute) return;
       if(t.hasAttribute('data-nc')){ cpt.form[t.getAttribute('data-nc')] = t.value; return; }
