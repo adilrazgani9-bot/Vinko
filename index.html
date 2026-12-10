@@ -2817,7 +2817,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
 
 <div class="modal-bg" id="modalParametres">
   <div class="modal">
-    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v59</b></span></h3>
+    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v60</b></span></h3>
 
     <input id="pmRecherche" type="search" placeholder="🔎 Rechercher un réglage…" oninput="pmRechercher(this.value)" style="width:100%;margin:8px 0 10px;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:1rem;">
 <div id="pmAccueil" class="pm-grid"><button type="button" class="pm-tuile" onclick="pmOuvrir('apparence')"><span class="pm-ico">🎨</span><b>Apparence</b><small id="pmStApparence"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('impression')"><span class="pm-ico">🖨️</span><b>Impression</b><small id="pmStImpression"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('libelles')"><span class="pm-ico">🏷️</span><b>Libellés</b><small id="pmStLibelles"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('ref')"><span class="pm-ico">🐟</span><b>Référentiels</b><small id="pmStRef"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('donnees')"><span class="pm-ico">💾</span><b>Données</b><small id="pmStDonnees"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('securite')"><span class="pm-ico">🔐</span><b>Sécurité</b><small id="pmStSecurite"></small></button></div>
@@ -10065,8 +10065,10 @@ function archiverMareeActuelle(){
   modeListeActuel = 'archivee';
   afficherListe();
 }
-function supprimerDefinitivement(){
-  if(!confirm('Supprimer DÉFINITIVEMENT cette marée et toutes ses lignes ? Cette action est irréversible.')) return;
+async function supprimerDefinitivement(){
+  if(!confirm('Supprimer DÉFINITIVEMENT cette marée et toutes ses lignes ? Cette action est irréversible.\n\nSi vous êtes connecté au serveur, elle sera aussi retirée des autres appareils.')) return;
+  const mSup = trouverMaree(mareeActuelleId);
+  if(mSup && window.__rmSupprimerMareeServeur && !(await window.__rmSupprimerMareeServeur(mSup))) return;
   DATA.marees = DATA.marees.filter(m => m.id !== mareeActuelleId);
   sauvegarder();
   fermerModal('modalSuppr');
@@ -16999,7 +17001,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
   /* ---------- En-têtes : création, mises à jour champ par champ, marées reçues ---------- */
   async function passeEntetes(srv){
     var R = lireRec(), d0 = droitsPour('entete'), d = { lire: d0.lire, creer: d0.creer, modifier: !!(d0.modifier || droitsPour('synthese').modifier), supprimer: d0.supprimer }, locaux = mareesLocales().slice(), parId = {}, cles = {};
-    var change = false, nouvelles = [], aEnvoyer = [], aCreer = [], baseFaite = false;
+    var change = false, nouvelles = [], aEnvoyer = [], aCreer = [], disparues = [], baseFaite = false;
     try{ baseFaite = localStorage.getItem(CLE_BASE) === '1'; }catch(e){}
     var forcer = S.forcer, dupRecu = 0;
     function cle(n){ return n.bateau + '|' + n.numero.toUpperCase(); }
@@ -17036,8 +17038,10 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
         else memEnt(u, merged);
       } else if(!r){
         if(peutCreer(m)) aCreer.push(m);
+      } else if(r.t === 'maree' && !r.skip && !r.garde){
+        disparues.push({ m: m, u: u });
       }
-      /* sinon : la marée a disparu du serveur (corbeille) : on la garde ici, sans la recréer */
+      /* sinon : la marée a disparu du serveur (corbeille) : on ne la recrée pas ; une question est posée ci-dessous */
     });
 
     /* Marées du serveur absentes de cet appareil */
@@ -17054,6 +17058,20 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       DATA.marees.push(nm); parId[id] = nm; cles[k] = id;
       memEnt(id, ns); nouvelles.push(nm); change = true; S.mareesRecues++;
     });
+
+    /* Marées supprimées sur le serveur par un autre compte : on demande avant de les retirer ici */
+    for(var q = 0; q < disparues.length; q++){
+      var dm = disparues[q].m, du = disparues[q].u, oui = false;
+      try{ oui = window.confirm('La marée n° ' + dm.numero + (dm.bateau ? ' — ' + dm.bateau : '') + ' a été supprimée sur le serveur par un autre compte.\n\nOK = la supprimer aussi de CET appareil.\nAnnuler = la garder ici.'); }catch(e){}
+      if(oui){
+        var ouverte = (typeof mareeActuelleId !== 'undefined' && mareeActuelleId === dm.id);
+        DATA.marees = DATA.marees.filter(function(x){ return x !== dm; });
+        if(ouverte){ mareeActuelleId = null; try{ afficherListe(); }catch(e){} }
+        change = true;
+      } else {
+        var rr = lireRec()[du]; if(rr){ rr.garde = true; recSale = true; }
+      }
+    }
 
     /* Création sur le serveur des nouvelles marées d'ici */
     for(var i = 0; i < aCreer.length; i++){
@@ -17567,7 +17585,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
        et coche les tâches d'UN identifiant : un rôle personnel est alors créé automatiquement pour lui. */
   var COLS_DROITS = [['lire', 'L', 'Lire'], ['creer', 'C', 'Créer'], ['modifier', 'M', 'Modifier'], ['supprimer', 'S', 'Supprimer'], ['valider', 'V', 'Valider'], ['exporter', 'E', 'Exporter'], ['imprimer', 'I', 'Imprimer']];
   var cpt = { form: { nom: '', email: '', mdp: '', role: '' }, presence: [], presenceOk: null, profils: [], roles: [], mods: [], perms: [], admin: false, t: 0, occupe: false, ouvert: {}, msg: '', typeMsg: '', sig: {} };
-  var VERSION_APP = 'v59';
+  var VERSION_APP = 'v60';
   function nomAppareil(){ try{ return (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Téléphone' : 'Ordinateur') + ' · ' + VERSION_APP; }catch(e){ return ''; } }
   async function battement(sortie){
     var s = lireSession(); if(!s) return;
@@ -18347,6 +18365,26 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
   GARDES_MOD.forEach(function(g){
     garde(g[0], function(a0){ return droitUI(g[1], g[2] === 'auto' ? (a0 !== undefined && a0 !== null && a0 !== '' && typeof a0 !== 'object' ? 'modifier' : 'creer') : g[2]); });
   });
+  /* ---------- Suppression d'une marée : corbeille du serveur (retirée aussi des autres appareils) ---------- */
+  window.__rmSupprimerMareeServeur = async function(m){
+    if(!lireSession() || !etat.droitsMod) return true;
+    var u = versUuid(m.id);
+    if(!(S.ids && S.ids[u])) return true;
+    var iso = new Date().toISOString(), MIN = { Prefer: 'return=minimal' };
+    try{
+      await rest('PATCH', 'marees?id=eq.' + u + '&deleted_at=is.null', { deleted_at: iso }, MIN);
+    }catch(e){
+      var msg = String((e && e.message) || e);
+      try{ afficherToast('⚠️ Suppression refusée par le serveur : ' + messageReseau({ message: msg })); }catch(e2){}
+      return false;
+    }
+    for(var k = 0; k < ORDRE_TYPES.length; k++){
+      try{ await rest('PATCH', TABLES[ORDRE_TYPES[k]] + '?maree_id=eq.' + u + '&deleted_at=is.null', { deleted_at: iso }, MIN); }catch(e3){}
+    }
+    delete S.ids[u]; if(S.ent) delete S.ent[u];
+    return true;
+  };
+
   /* ---------- Validation des marées : brouillon → envoyée → acceptée / refusée ---------- */
   var VAL_LIB = { brouillon: ['✏️ Brouillon', '#64748b'], en_attente: ['⏳ En attente de validation', '#b45309'], valide: ['✅ Validée', '#15803d'], refuse: ['❌ Refusée', '#b91c1c'] };
   function validateurUI(){
