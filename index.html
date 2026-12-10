@@ -635,7 +635,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
 .mf-seg button{flex:1;min-height:42px;border:1px solid var(--border);border-radius:8px;background:#eef2f6;color:#1e293b;font-weight:700;font-size:1rem;cursor:pointer;}
 .mf-seg button.on{background:var(--bleu);color:#fff;border-color:var(--bleu);}
 </style>
-<style>#rmSrvBtnActu,#rmSrvBtnTest,#rmSrvBtnNettoyer,#rmSrvBtnSortir{display:none!important}#rmVoile{position:fixed;inset:0;z-index:400;background:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#1d4e7a;font-weight:600}#rmVoile .rv-sp{width:38px;height:38px;border:4px solid #cfdbe8;border-top-color:#2e8b57;border-radius:50%;animation:rvt 0.9s linear infinite}@keyframes rvt{to{transform:rotate(360deg)}}</style><style>body.rm-d-entete-imprimer #vueDetail button[onclick*="imprimerAvecTitre"],body.rm-d-pointage-imprimer #vuePointageDetail button[onclick*="imprimer"],body.rm-d-pointage-imprimer #vueSerPayMensuel button[onclick*="imprimer"],body.rm-d-fpeche-imprimer #vueFPecheDetail button[onclick*="imprimer"],body.rm-d-bateau-imprimer #vueSuiviBateau button[onclick*="imprimer"],body.rm-d-dashboard-imprimer #vueDashboard button[onclick*="imprimer"],body.rm-d-stock-imprimer #vueStock button[onclick*="imprimer"],body.rm-d-paie-imprimer #vuePaieMois button[onclick*="imprimer"],body.rm-d-paie-imprimer #vuePaieBulletin button[onclick*="imprimer"],body.rm-d-paie-imprimer #vuePaieAvances button[onclick*="imprimer"],body.rm-d-entete-modifier button[onclick*="enregistrerVersionHistorique()"],body.rm-d-pointage-modifier button[onclick*="enregistrerVersionHistoriquePointage"],body.rm-d-fpeche-modifier button[onclick*="enregistrerVersionHistoriqueFPeche"],body.rm-d-frais-creer #btnMultiFrais,body.rm-d-guano-creer button[onclick*="ouvrirModalMultiGuano"],body.rm-d-fpeche-creer button[onclick*="ouvrirModalMultiFPeche"]{display:none!important}</style><style>body.rm-d-entete-exporter button[onclick*="exporterJSON()"],body.rm-d-pointage-exporter button[onclick*="exporterJSONPointage"],body.rm-d-fpeche-exporter button[onclick*="exporterJSONFPeche"],body.rm-d-dashboard-exporter button[onclick*="exporterDashboard"]{display:none!important}</style><style>.signature-bloc input:disabled{color:inherit;opacity:1;-webkit-text-fill-color:currentColor;background:#f3f6f8}</style></head>
+<style>#rmSrvBtnActu,#rmSrvBtnTest,#rmSrvBtnNettoyer,#rmSrvBtnSortir{display:none!important}#rmVoile{position:fixed;inset:0;z-index:400;background:#f3f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#1d4e7a;font-weight:600}#rmVoile .rv-sp{width:38px;height:38px;border:4px solid #cfdbe8;border-top-color:#2e8b57;border-radius:50%;animation:rvt 0.9s linear infinite}@keyframes rvt{to{transform:rotate(360deg)}}</style><style>body.rm-d-entete-imprimer #vueDetail button[onclick*="imprimerAvecTitre"],body.rm-d-pointage-imprimer #vuePointageDetail button[onclick*="imprimer"],body.rm-d-pointage-imprimer #vueSerPayMensuel button[onclick*="imprimer"],body.rm-d-fpeche-imprimer #vueFPecheDetail button[onclick*="imprimer"],body.rm-d-bateau-imprimer #vueSuiviBateau button[onclick*="imprimer"],body.rm-d-dashboard-imprimer #vueDashboard button[onclick*="imprimer"],body.rm-d-stock-imprimer #vueStock button[onclick*="imprimer"],body.rm-d-paie-imprimer #vuePaieMois button[onclick*="imprimer"],body.rm-d-paie-imprimer #vuePaieBulletin button[onclick*="imprimer"],body.rm-d-paie-imprimer #vuePaieAvances button[onclick*="imprimer"],body.rm-d-entete-modifier button[onclick*="enregistrerVersionHistorique()"],body.rm-d-pointage-modifier button[onclick*="enregistrerVersionHistoriquePointage"],body.rm-d-fpeche-modifier button[onclick*="enregistrerVersionHistoriqueFPeche"],body.rm-d-frais-creer #btnMultiFrais,body.rm-d-guano-creer button[onclick*="ouvrirModalMultiGuano"],body.rm-d-fpeche-creer button[onclick*="ouvrirModalMultiFPeche"]{display:none!important}</style><style>body.rm-d-entete-exporter button[onclick*="exporterJSON()"],body.rm-d-pointage-exporter button[onclick*="exporterJSONPointage"],body.rm-d-fpeche-exporter button[onclick*="exporterJSONFPeche"],body.rm-d-dashboard-exporter button[onclick*="exporterDashboard"]{display:none!important}</style><style>.signature-bloc input:disabled{color:inherit;opacity:1;-webkit-text-fill-color:currentColor;background:#f3f6f8}</style><style>body.rm-val-verrou #vueDetail button[onclick*="ouvrirModalLigne("],body.rm-val-verrou #vueDetail button[onclick^="supprimerLigne("],body.rm-val-verrou #btnMultiReception,body.rm-val-verrou #btnMultiFrais,body.rm-val-verrou #vueDetail button[onclick*="ouvrirModalMultiGuano"],body.rm-val-verrou #vueDetail button[onclick*="modifierMaree()"],body.rm-val-verrou #vueDetail button[onclick*="supprimerMareeActuelle"],body.rm-val-verrou #vueDetail button[onclick*="archiverMareeActuelle"],body.rm-val-verrou #vueDetail button[onclick*="supprimerDefinitivement"]{display:none!important}.maree-attente{margin:8px 0;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600;background:#fff7ed;color:#9a3412;border:1px solid #fdba74}</style></head>
 <body>
 
 <!-- ============ ÉCRAN DE CHARGEMENT (le temps d'ouvrir le stockage) ============ -->
@@ -792,7 +792,12 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
       <button class="btn btn-green" id="btnReactiver" style="display:none;" onclick="reactiverMaree()">↩️ Réactiver</button>
       <button class="btn btn-gray" onclick="supprimerMareeActuelle()">🗑️ Supprimer / Archiver</button>
       <span class="badge" id="badgeStatutMaree" style="display:none;background:#6b7280;">📁 Archivée</span>
+      <button class="btn btn-primary" id="btnEnvoyerValidation" style="display:none;background:#b45309;color:#fff;" onclick="envoyerValidationMaree()">📤 Envoyer pour validation</button>
+      <button class="btn btn-green" id="btnAccepterMaree" style="display:none;" onclick="accepterMaree()">✅ Accepter</button>
+      <button class="btn btn-gray" id="btnRefuserMaree" style="display:none;background:#b91c1c;color:#fff;" onclick="refuserMaree()">❌ Refuser</button>
+      <span class="badge" id="badgeValidation" style="display:none;"></span>
     </div>
+    <div id="bandeauValidation" class="no-print" style="display:none;margin:8px 0;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.4;"></div>
 
     <div class="tabs no-print">
       <button data-tab="reception" class="active" onclick="ouvrirTab('reception')">Annexe 2 — Réception</button>
@@ -2812,7 +2817,7 @@ html.theme-sombre .pm-tuile{background:#1c2430;}
 
 <div class="modal-bg" id="modalParametres">
   <div class="modal">
-    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v58</b></span></h3>
+    <h3 style="margin-bottom:2px;">⚙️ Paramètres <span style="font-size:.7rem;font-weight:400;color:var(--gris);">version 2-104 · <b id="rmVersionApp">v59</b></span></h3>
 
     <input id="pmRecherche" type="search" placeholder="🔎 Rechercher un réglage…" oninput="pmRechercher(this.value)" style="width:100%;margin:8px 0 10px;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:1rem;">
 <div id="pmAccueil" class="pm-grid"><button type="button" class="pm-tuile" onclick="pmOuvrir('apparence')"><span class="pm-ico">🎨</span><b>Apparence</b><small id="pmStApparence"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('impression')"><span class="pm-ico">🖨️</span><b>Impression</b><small id="pmStImpression"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('libelles')"><span class="pm-ico">🏷️</span><b>Libellés</b><small id="pmStLibelles"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('ref')"><span class="pm-ico">🐟</span><b>Référentiels</b><small id="pmStRef"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('donnees')"><span class="pm-ico">💾</span><b>Données</b><small id="pmStDonnees"></small></button><button type="button" class="pm-tuile" onclick="pmOuvrir('securite')"><span class="pm-ico">🔐</span><b>Sécurité</b><small id="pmStSecurite"></small></button></div>
@@ -9594,12 +9599,12 @@ function afficherListe(){
     return;
   }
   const triees = toutes.sort((a,b) => (b.date||'').localeCompare(a.date||''));
-  cont.innerHTML = triees.map(m => {
+  cont.innerHTML = (window.__rmValidation && !enArchives ? window.__rmValidation.listeHtml() : '') + triees.map(m => {
     const traite = tonnageTraite(m);
     const c = calculerEcart(tonnageOfficeAuto(m), traite);
     const cls = c.positif ? 'positif' : 'negatif';
     const badge = c.positif ? `<span class="badge vert">+${formatPoids(Math.abs(c.ecart))}</span>` : `<span class="badge orange">-${formatPoids(Math.abs(c.ecart))}</span>`;
-    const badgeArchive = enArchives ? '<span class="badge" style="background:#6b7280;">📁 Archivée</span>' : '';
+    const badgeArchive = (enArchives ? '<span class="badge" style="background:#6b7280;">📁 Archivée</span>' : '') + (window.__rmValidation ? window.__rmValidation.badgeHtml(m) : '');
     const couleurBateau = obtenirCouleurBateau(m.bateau);
     return `<div class="maree-item ${cls}" style="background:${couleurBateau.c1};" onclick="ouvrirMaree('${m.id}')">
       <div class="info">
@@ -10014,6 +10019,7 @@ function enregistrerMaree(){
         statut: 'active',
         reception: [], echantillon: [], frais: [], faussepeche: [], guano: []
       };
+      try{ if(window.__rmValidation) window.__rmValidation.init(m); }catch(e){}
       DATA.marees.push(m);
       sauvegarder();
       fermerModal('modalMaree');
@@ -10294,6 +10300,7 @@ function afficherDetail(){
   document.getElementById('btnReactiver').style.display = estArchivee ? 'inline-block' : 'none';
   document.getElementById('badgeStatutMaree').style.display = estArchivee ? 'inline-block' : 'none';
   afficherPiecesJointesMaree();
+  try{ if(window.__rmValidation) window.__rmValidation.maj(m); }catch(e){}
 
   const estPecheCotiere = m.typeBateau === 'PC';
   document.getElementById('theadReception').innerHTML = estPecheCotiere
@@ -16857,11 +16864,18 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       m[f] = v;
     });
   }
+  function appliquerValidation(m, row){
+    if(!row || row.validation === undefined || row.validation === null) return false;
+    var nv = { validation: String(row.validation), motifRefus: txt(row.motif_refus), envoyePar: txt(row.envoye_par_nom), envoyeLe: txt(row.envoye_le), validePar: txt(row.valide_par_nom), valideLe: txt(row.valide_le) }, ch = false;
+    Object.keys(nv).forEach(function(k){ if((m[k] === undefined ? '' : m[k]) !== nv[k]){ m[k] = nv[k]; ch = true; } });
+    return ch;
+  }
   function nouvelleMareeLocale(row){
     var m = { id: 'id' + String(row.id).replace(/-/g, ''), numero: '', societe: '', lieu: '', date: '', bateau: '', typeBateau: 'CHALUTIER', declarationBateau: 0,
               unitesTraitement: [], logo: null, justificationEcart: '', statut: 'active', reception: [], echantillon: [], frais: [], faussepeche: [], guano: [] };
     appliquerEnt(m, entNorm(row), CLES_ENT);
     try{ if(m.societe && typeof obtenirLogoSociete === 'function') m.logo = obtenirLogoSociete(m.societe) || null; }catch(e){}
+    appliquerValidation(m, row);
     return m;
   }
 
@@ -16929,11 +16943,18 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
     if(!etat.profil || force || Date.now() - S.ctxT > 300000){ await chargerTout(); S.ctxT = Date.now(); }
   }
   var COLS_ENT = 'id,numero,bateau,societe,lieu,date_maree,type_bateau,declaration_bateau,unites_traitement,justification_ecart,statut,bl_depart';
+  var COLS_VAL = ',validation,motif_refus,envoye_le,envoye_par_nom,valide_le,valide_par_nom';
   async function entetesServeur(force){
     if(S.ent && !force && Date.now() - S.entT < 60000) return S.ent;
-    var map = {}, ids = {}, off = 0;
+    var map = {}, ids = {}, off = 0, avecVal = S.valOk !== false;
     for(;;){
-      var p = (await rest('GET', 'marees?select=' + COLS_ENT + '&deleted_at=is.null&order=id&limit=1000&offset=' + off)) || [];
+      var p;
+      try{ p = (await rest('GET', 'marees?select=' + COLS_ENT + (avecVal ? COLS_VAL : '') + '&deleted_at=is.null&order=id&limit=1000&offset=' + off)) || []; }
+      catch(e){
+        if(avecVal && /validation|motif_refus|envoye_|valide_|column/i.test(String(e && e.message))){ avecVal = false; S.valOk = false; map = {}; ids = {}; off = 0; continue; }
+        throw e;
+      }
+      if(avecVal && S.valOk === undefined) S.valOk = true;
       p.forEach(function(r){ map[r.id] = r; ids[r.id] = 1; });
       if(p.length < 1000) break;
       off += 1000;
@@ -16988,6 +17009,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
       var u = versUuid(m.id), r = R[u], s = srv[u], nl = entLocal(m);
       if(s){
         var ns = entNorm(s);
+        if(appliquerValidation(m, s)) change = true;
         if(!r || r.t !== 'maree' || r.skip){
           /* Premier contact : le serveur fait foi pour les champs qui diffèrent. */
           var diff = CLES_ENT.filter(function(k){ return !egal(nl[k], ns[k]); });
@@ -17545,7 +17567,7 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
        et coche les tâches d'UN identifiant : un rôle personnel est alors créé automatiquement pour lui. */
   var COLS_DROITS = [['lire', 'L', 'Lire'], ['creer', 'C', 'Créer'], ['modifier', 'M', 'Modifier'], ['supprimer', 'S', 'Supprimer'], ['valider', 'V', 'Valider'], ['exporter', 'E', 'Exporter'], ['imprimer', 'I', 'Imprimer']];
   var cpt = { form: { nom: '', email: '', mdp: '', role: '' }, presence: [], presenceOk: null, profils: [], roles: [], mods: [], perms: [], admin: false, t: 0, occupe: false, ouvert: {}, msg: '', typeMsg: '', sig: {} };
-  var VERSION_APP = 'v58';
+  var VERSION_APP = 'v59';
   function nomAppareil(){ try{ return (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Téléphone' : 'Ordinateur') + ' · ' + VERSION_APP; }catch(e){ return ''; } }
   async function battement(sortie){
     var s = lireSession(); if(!s) return;
@@ -18325,6 +18347,133 @@ body.rm-d-paie-supprimer button[onclick*="supprimerEmployeDepuisModal("]{display
   GARDES_MOD.forEach(function(g){
     garde(g[0], function(a0){ return droitUI(g[1], g[2] === 'auto' ? (a0 !== undefined && a0 !== null && a0 !== '' && typeof a0 !== 'object' ? 'modifier' : 'creer') : g[2]); });
   });
+  /* ---------- Validation des marées : brouillon → envoyée → acceptée / refusée ---------- */
+  var VAL_LIB = { brouillon: ['✏️ Brouillon', '#64748b'], en_attente: ['⏳ En attente de validation', '#b45309'], valide: ['✅ Validée', '#15803d'], refuse: ['❌ Refusée', '#b91c1c'] };
+  function validateurUI(){
+    if(!lireSession()) return true;
+    var dm = etat.droitsMod; if(!dm) return false;
+    var l = normTxt(etat.roleLibelle);
+    return !!(dm.utilisateurs && dm.utilisateurs.modifier) || l === 'administrateur' || l === 'directeur';
+  }
+  function valActive(m){ return !!(m && m.validation && lireSession() && etat.droitsMod); }
+  function valVerrou(m){ return valActive(m) && (m.validation === 'en_attente' || m.validation === 'valide') && !validateurUI(); }
+  function valDate(x){ try{ return x ? new Date(x).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''; }catch(e){ return ''; } }
+  function valBadgeHtml(m){
+    if(!valActive(m) || m.validation === 'valide') return '';
+    var v = VAL_LIB[m.validation]; if(!v) return '';
+    return '<span class="badge" style="background:' + v[1] + ';">' + v[0] + '</span>';
+  }
+  function valListeHtml(){
+    if(!lireSession() || !etat.droitsMod) return '';
+    var ms = (typeof DATA !== 'undefined' && DATA.marees) || [], h = '';
+    var att = ms.filter(function(m){ return m.validation === 'en_attente' && m.statut !== 'archivee'; }).length;
+    var ref = ms.filter(function(m){ return m.validation === 'refuse' && m.statut !== 'archivee'; }).length;
+    if(validateurUI()){ if(att) h += '<div class="maree-attente">⏳ ' + att + ' marée' + (att > 1 ? 's' : '') + ' en attente de validation</div>'; }
+    else if(ref) h += '<div class="maree-attente" style="background:#fef2f2;color:#991b1b;border-color:#fca5a5;">❌ ' + ref + ' marée' + (ref > 1 ? 's' : '') + ' refusée' + (ref > 1 ? 's' : '') + ' : à corriger puis renvoyer</div>';
+    return h;
+  }
+  function valInit(m){
+    if(lireSession() && etat.droitsMod) m.validation = validateurUI() ? 'valide' : 'brouillon';
+  }
+  function valMaj(m){
+    var b = document.body; if(!b) return;
+    var act = valActive(m), v = act ? m.validation : '', lock = valVerrou(m), val = validateurUI();
+    b.classList.toggle('rm-val-verrou', lock);
+    var bd = document.getElementById('badgeValidation'), bn = document.getElementById('bandeauValidation');
+    var bE = document.getElementById('btnEnvoyerValidation'), bA = document.getElementById('btnAccepterMaree'), bR = document.getElementById('btnRefuserMaree');
+    if(bE) bE.style.display = act && (v === 'brouillon' || v === 'refuse') && !val ? 'inline-block' : 'none';
+    if(bA) bA.style.display = act && val && v !== 'valide' ? 'inline-block' : 'none';
+    if(bR) bR.style.display = act && val && v === 'en_attente' ? 'inline-block' : 'none';
+    if(bd){
+      var lib = act && VAL_LIB[v];
+      bd.style.display = lib ? 'inline-block' : 'none';
+      if(lib){ bd.textContent = lib[0]; bd.style.background = lib[1]; }
+    }
+    if(bn){
+      var t = '', fond = '#f1f5f9', coul = '#334155';
+      if(act){
+        if(v === 'brouillon'){ t = val ? '✏️ Brouillon non envoyé (créé par un autre compte). Vous pouvez le modifier ou l’accepter directement.' : '✏️ Brouillon : remplissez les annexes puis touchez « Envoyer pour validation ». Les autres comptes la voient « en attente ».'; }
+        else if(v === 'en_attente'){ fond = '#fff7ed'; coul = '#9a3412'; t = '⏳ Envoyée' + (m.envoyePar ? ' par ' + m.envoyePar : '') + (m.envoyeLe ? ' le ' + valDate(m.envoyeLe) : '') + (val ? '. Relisez les annexes puis acceptez ou refusez.' : ' : en attente de validation. Lecture seule : le directeur ou l’administrateur doit l’accepter ou la refuser.'); }
+        else if(v === 'valide'){ fond = '#f0fdf4'; coul = '#166534'; t = '✅ Validée' + (m.validePar ? ' par ' + m.validePar : '') + (m.valideLe ? ' le ' + valDate(m.valideLe) : '') + '.' + (val ? '' : ' Modification réservée au directeur et à l’administrateur.'); }
+        else if(v === 'refuse'){ fond = '#fef2f2'; coul = '#991b1b'; t = '❌ Refusée' + (m.validePar ? ' par ' + m.validePar : '') + (m.valideLe ? ' le ' + valDate(m.valideLe) : '') + '. Motif : ' + (m.motifRefus || '—') + (val ? ' — retournée au créateur pour correction.' : ' — corrigez puis touchez « Envoyer pour validation ».'); }
+      }
+      if(act && v === 'valide' && !lock && val){ t = ''; }
+      bn.style.display = t ? 'block' : 'none'; bn.textContent = t; bn.style.background = fond; bn.style.color = coul;
+    }
+    var sj = document.getElementById('sJustification');
+    if(sj){ if(lock){ sj.disabled = true; sj.dataset.valLock = '1'; } else if(sj.dataset.valLock === '1'){ sj.disabled = false; sj.dataset.valLock = ''; } }
+    var fab = document.getElementById('fabAdd'); if(fab && lock) fab.style.display = 'none';
+  }
+  function valToast(t){ try{ afficherToast(t); }catch(e){} }
+  function valPause(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  /* Avant l'envoi : toutes les lignes de la marée doivent déjà être sur le serveur (sinon elles seraient bloquées par le verrou). */
+  async function valVider(m){
+    for(var i = 0; i < 3; i++){
+      demander('maree', m.id);
+      var t0 = Date.now();
+      await valPause(150);
+      while((S.verrou || !pendVide()) && Date.now() - t0 < 20000) await valPause(150);
+      if(S.ids && !saleAvec(m, indexRec())) return true;
+    }
+    return false;
+  }
+  var valOcc = false, VAL_ETAT = { envoyer: 'en_attente', accepter: 'valide', refuser: 'refuse' };
+  async function valAction(action, motif){
+    var m = (typeof trouverMaree === 'function' && typeof mareeActuelleId !== 'undefined') ? trouverMaree(mareeActuelleId) : null;
+    if(!m || valOcc || !lireSession()) return;
+    valOcc = true;
+    try{
+      if(action === 'envoyer' && !(await valVider(m))){ valToast('⚠️ Les lignes ne sont pas encore toutes envoyées au serveur : réessayez dans un instant.'); return; }
+      await rest('POST', 'rpc/changer_validation', { p_id: versUuid(m.id), p_action: action, p_motif: motif || null });
+      var nom = (etat.profil && etat.profil.nom) || '', maint = new Date().toISOString();
+      m.validation = VAL_ETAT[action];
+      if(action === 'envoyer'){ m.envoyePar = nom; m.envoyeLe = maint; }
+      else { m.validePar = nom; m.valideLe = maint; m.motifRefus = action === 'refuser' ? motif : ''; }
+      sauvegarderSansSynchro();
+      afficherDetail();
+      valToast(action === 'envoyer' ? '📤 Marée envoyée pour validation' : action === 'accepter' ? '✅ Marée validée' : '❌ Marée refusée : retournée au créateur');
+      demander('entetes');
+    }catch(e){
+      var msg = String((e && e.message) || e);
+      if(/changer_validation|schema cache|PGRST202|Could not find/i.test(msg)) msg = 'Le script VALIDATION_MAREES.sql n’a pas encore été exécuté sur le serveur.';
+      valToast('⚠️ ' + messageReseau({ message: msg }));
+    }finally{ valOcc = false; }
+  }
+  window.envoyerValidationMaree = function(){
+    var m = trouverMaree(mareeActuelleId); if(!m) return;
+    if(!window.confirm('Envoyer la marée n° ' + m.numero + ' pour validation ?\n\nVous ne pourrez plus la modifier tant qu’elle n’est pas refusée.')) return;
+    valAction('envoyer');
+  };
+  window.accepterMaree = function(){
+    var m = trouverMaree(mareeActuelleId); if(!m) return;
+    if(!window.confirm('Accepter la marée n° ' + m.numero + ' ?\n\nElle sera validée et verrouillée pour les autres comptes.')) return;
+    valAction('accepter');
+  };
+  window.refuserMaree = function(){
+    var m = trouverMaree(mareeActuelleId); if(!m) return;
+    var mo = window.prompt('Refuser la marée n° ' + m.numero + '.\nMotif du refus (obligatoire) :');
+    if(mo === null) return;
+    mo = String(mo).trim();
+    if(mo.length < 3){ valToast('⚠️ Indiquez le motif du refus.'); return; }
+    valAction('refuser', mo);
+  };
+  function gardeVerrou(nom){
+    var orig = window[nom];
+    if(typeof orig !== 'function') return;
+    window[nom] = function(){
+      try{
+        var m = trouverMaree(mareeActuelleId);
+        if(m && valVerrou(m)){
+          valToast('🔒 Marée en attente de validation ou validée : modification réservée au directeur et à l’administrateur.');
+          if(nom === 'enregistrerJustification'){ var sj = document.getElementById('sJustification'); if(sj) sj.value = m.justificationEcart || ''; }
+          return;
+        }
+      }catch(e){}
+      return orig.apply(this, arguments);
+    };
+  }
+  ['ouvrirModalLigne', 'ouvrirModalMultiReception', 'ouvrirModalMultiFrais', 'ouvrirModalMultiGuano', 'supprimerLigne', 'modifierMaree', 'supprimerMareeActuelle', 'archiverMareeActuelle', 'supprimerDefinitivement', 'enregistrerJustification'].forEach(gardeVerrou);
+  window.__rmValidation = { maj: valMaj, badgeHtml: valBadgeHtml, listeHtml: valListeHtml, init: valInit, verrou: valVerrou, validateur: validateurUI, action: valAction };
   window.__rmDroitsUI = { sigDroits: function(){
       if(!lireSession()) return { signer: true, admin: true };
       var dm = etat.droitsMod; if(!dm) return { signer: false, admin: false };
